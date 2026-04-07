@@ -1,0 +1,63 @@
+<div class="top">
+  <button class="btn" (click)="goBack()">← Back</button>
+  <span>{{ resource() }} details</span>
+</div>
+
+@if (itemVm().isLoading) {
+<app-spinner />
+}
+
+@if (itemVm().error) {
+<div class="error">
+  <b>Couldn’t load details.</b>
+  <div>The item may not exist.</div>
+</div>
+}
+
+@if (itemVm().item; as item) {
+<section class="layout">
+  <div class="hero panel">
+    <div class="hero-image">
+      <app-image [src]="imageSrc()" [alt]="item.name"></app-image>
+    </div>
+    <div class="hero-body">
+      <h2>{{ item.name }}</h2>
+    </div>
+  </div>
+
+  <div class="fields">
+    @if (isCharacterItem(item)) {
+    <app-field label="Status" [value]="item.status"></app-field>
+    <app-field label="Species" [value]="item.species"></app-field>
+    <app-field label="Gender" [value]="item.gender"></app-field>
+    <app-field label="Origin" [value]="item.origin.name"></app-field>
+    <app-field label="Last known location" [value]="item.location.name"></app-field>
+    }
+
+    @if (isEpisodeItem(item)) {
+    <app-field label="Code" [value]="item.episode"></app-field>
+    <app-field label="Air date" [value]="item.air_date"></app-field>
+    }
+
+    @if (isLocationItem(item)) {
+    <app-field label="Type" [value]="item.type"></app-field>
+    <app-field label="Dimension" [value]="item.dimension"></app-field>
+    }
+  </div>
+</section>
+
+@if (relatedVm().total > 0) {
+<section class="carousel">
+  <h3>Related {{ relatedVm().relatedResource }} ({{ relatedVm().total }})</h3>
+  <div class="track" (scroll)="onRelatedScroll($event)">
+    @for (related of relatedVm().items; track related.id) {
+    <app-item-card [item]="related" [resource]="relatedVm().relatedResource"
+      [returnQuery]="returnQuery()"></app-item-card>
+    }
+    @if (relatedVm().isLoading) {
+    <app-spinner />
+    }
+  </div>
+</section>
+}
+}

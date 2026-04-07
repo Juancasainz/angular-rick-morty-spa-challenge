@@ -1,0 +1,89 @@
+<section class="control panel">
+  <div class="row">
+    <button class="btn" [class.active]="q().resource === 'characters'" (click)="setResource('characters')">characters</button>
+    <button class="btn" [class.active]="q().resource === 'episodes'" (click)="setResource('episodes')">episodes</button>
+    <button class="btn" [class.active]="q().resource === 'locations'" (click)="setResource('locations')">locations</button>
+    <button class="btn" (click)="clearFilters()">Clear filters</button>
+  </div>
+
+  <div class="field-grid">
+    <div>
+      <label>Name</label>
+      <input [value]="q().name" (input)="onTextChange('name', $event)" placeholder="Type a name..." />
+    </div>
+
+    @if (q().resource === 'characters') {
+      <div>
+        <label>Status</label>
+        <select [value]="q().status" (change)="onStatusChange($event)">
+          <option value="">Any</option>
+          <option value="alive">Alive</option>
+          <option value="dead">Dead</option>
+          <option value="unknown">Unknown</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Gender</label>
+        <select [value]="q().gender" (change)="onGenderChange($event)">
+          <option value="">Any</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="genderless">Genderless</option>
+          <option value="unknown">Unknown</option>
+        </select>
+      </div>
+    }
+
+    @if (q().resource === 'episodes') {
+      <div>
+        <label>Episode</label>
+        <input [value]="q().episode" (input)="onTextChange('episode', $event)" placeholder="S01 or S01E01" />
+      </div>
+    }
+
+    @if (q().resource === 'locations') {
+      <div>
+        <label>Type</label>
+        <input [value]="q().type" (input)="onTextChange('type', $event)" />
+      </div>
+      <div>
+        <label>Dimension</label>
+        <input [value]="q().dimension" (input)="onTextChange('dimension', $event)" />
+      </div>
+    }
+
+    <div>
+      <label>Sort (current page)</label>
+      <select [value]="q().dir" (change)="onSortChange($event)">
+        <option value="asc">Title ↑</option>
+        <option value="desc">Title ↓</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="pagination" style="margin-top: 12px;">
+    <button class="btn" (click)="prevPage()" [disabled]="q().page <= 1">Prev</button>
+    <span>Page {{ q().page }} / {{ totalPages() }}</span>
+    <button class="btn" (click)="nextPage()" [disabled]="q().page >= totalPages()">Next</button>
+  </div>
+</section>
+
+@if (listVm().isLoading) {
+  <app-spinner />
+}
+
+@if (listVm().error) {
+  <div class="error">
+    <b>Couldn’t load results.</b>
+    <div>Try changing filters or resource.</div>
+  </div>
+}
+
+@if (!listVm().isLoading && !listVm().error) {
+  <section class="list-grid">
+    @for (item of listVm().items; track trackById($index, item)) {
+      <app-item-card [item]="item" [resource]="q().resource" [returnQuery]="q().raw"></app-item-card>
+    }
+  </section>
+}
